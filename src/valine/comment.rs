@@ -107,7 +107,7 @@ fn to_comment(blob: &storage::blob::BlobStorage) -> Comment {
 }
 
 impl valine::Valine {
-    pub async fn new_comment(&self, feed_id: u64, body: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
+    pub async fn new_comment(&self, feed_id: i64, body: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
         if body.is_empty() {
             common::not_found()
         } else {
@@ -152,7 +152,7 @@ impl valine::Valine {
         }
     }
 
-    pub fn get_comment_count(&self, feed_id: u64, url: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
+    pub fn get_comment_count(&self, feed_id: i64, url: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
         if url.is_empty() {
             common::not_found()
         } else {
@@ -167,10 +167,10 @@ impl valine::Valine {
 
     pub fn get_comment_paged(
         &self,
-        feed_id: u64,
+        feed_id: i64,
         url: &str,
-        limit: u64,
-        skip: u64,
+        limit: i64,
+        skip: i64,
     ) -> Result<Response<Full<Bytes>>, common::PipeError> {
         if url.is_empty() {
             common::not_found()
@@ -192,7 +192,7 @@ impl valine::Valine {
         }
     }
 
-    pub fn get_all_replies(&self, feed_id: u64, rids: &[String]) -> Result<Response<Full<Bytes>>, common::PipeError> {
+    pub fn get_all_replies(&self, feed_id: i64, rids: &[String]) -> Result<Response<Full<Bytes>>, common::PipeError> {
         if rids.is_empty() {
             common::json_response("{\"results\": [], \"className\": \"Comment\"}")
         } else {
@@ -226,8 +226,8 @@ impl valine::Valine {
             } else if count == "1" {
                 self.get_comment_count(id, &url)
             } else {
-                let skip: u64 = query_parsed.get("skip").and_then(|v| v.parse().ok()).unwrap_or(0);
-                let limit: u64 = query_parsed.get("limit").and_then(|v| v.parse().ok()).unwrap_or(0);
+                let skip: i64 = query_parsed.get("skip").and_then(|v| v.parse().ok()).unwrap_or(0);
+                let limit: i64 = query_parsed.get("limit").and_then(|v| v.parse().ok()).unwrap_or(0);
                 self.get_comment_paged(id, &url, limit, skip)
             }
         } else {

@@ -9,7 +9,7 @@ use http::uri::InvalidUri;
 use http::{Request, Response, StatusCode};
 use http_body_util::{BodyExt, Full};
 use hyper::body::Incoming;
-use hyper_socks2::TlsError;
+use hyper_tls::native_tls::Error as TlsError;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 
@@ -67,6 +67,7 @@ pub enum PipeError {
     InvalidUri(InvalidUri),
     HttpError(http::Error),
     SocksError(TlsError),
+    IoError(std::io::Error),
     FromUtf8Error(FromUtf8Error),
     SerdeError(serde_json::error::Error),
 }
@@ -86,6 +87,12 @@ impl From<hyper_util::client::legacy::Error> for PipeError {
 impl From<TlsError> for PipeError {
     fn from(err: TlsError) -> Self {
         Self::SocksError(err)
+    }
+}
+
+impl From<std::io::Error> for PipeError {
+    fn from(err: std::io::Error) -> Self {
+        Self::IoError(err)
     }
 }
 

@@ -3,7 +3,7 @@ use url::Url;
 
 use crate::storage::blob::BlobStorage;
 
-pub fn get_prefix(tx: &Transaction, id: u64) -> Option<String> {
+pub fn get_prefix(tx: &Transaction, id: i64) -> Option<String> {
     let domain: String = tx
         .query_row("select url from feed_url where feed_id = ?1", [id], |row| row.get(0))
         .ok()?;
@@ -13,7 +13,7 @@ pub fn get_prefix(tx: &Transaction, id: u64) -> Option<String> {
     Some(format!("{}://{}", scheme, host))
 }
 
-pub fn find_item_id_by_url(tx: &Transaction, feed_id: u64, url: &str) -> Option<u64> {
+pub fn find_item_id_by_url(tx: &Transaction, feed_id: i64, url: &str) -> Option<i64> {
     let prefix = get_prefix(tx, feed_id)?;
     tx.query_row("select id from item where url = ?1 limit 1", [prefix + url], |row| {
         row.get(0)
@@ -24,14 +24,14 @@ pub fn find_item_id_by_url(tx: &Transaction, feed_id: u64, url: &str) -> Option<
 #[allow(clippy::too_many_arguments)]
 pub fn refresh_existing_item(
     tx: &Transaction,
-    feed_id: u64,
+    feed_id: i64,
     guid: &str,
     title: &str,
     html: &str,
     url: &str,
     author: &str,
-    created_at: u64,
-) -> (u64, bool) {
+    created_at: i64,
+) -> (i64, bool) {
     let existing_id = tx.query_row(
         "update item set counter = 0, update_time = current_timestamp, \
         guid = ?1, title = ?2, author = ?3, content = ?4, create_time = datetime(?5, 'unixepoch') \
@@ -45,7 +45,7 @@ pub fn refresh_existing_item(
     }
 }
 
-pub fn increment_item_counter(tx: &Transaction, id: u64) -> Option<usize> {
+pub fn increment_item_counter(tx: &Transaction, id: i64) -> Option<usize> {
     tx.execute(
         "update item set counter = counter + 1, update_time = current_timestamp where id = ?",
         [id],
@@ -53,7 +53,7 @@ pub fn increment_item_counter(tx: &Transaction, id: u64) -> Option<usize> {
     .ok()
 }
 
-pub fn get_comment_count(tx: &Transaction, item_id: u64) -> u64 {
+pub fn get_comment_count(tx: &Transaction, item_id: i64) -> i64 {
     tx.query_row(
         "select count(*) from blob_storage where item_id = ?1 and reply_id is null",
         [item_id],
@@ -62,7 +62,7 @@ pub fn get_comment_count(tx: &Transaction, item_id: u64) -> u64 {
     .unwrap_or(0)
 }
 
-pub fn get_comment_by_item_id(tx: &Transaction, item_id: u64, limit: u64, skip: u64) -> Option<Vec<BlobStorage>> {
+pub fn get_comment_by_item_id(tx: &Transaction, item_id: i64, limit: i64, skip: i64) -> Option<Vec<BlobStorage>> {
     let result: Result<Vec<BlobStorage>, _> = tx
         .prepare(
             "select id, item_id, reply_id, metadata, create_time, \
@@ -85,7 +85,7 @@ pub fn get_comment_by_item_id(tx: &Transaction, item_id: u64, limit: u64, skip: 
     result.ok()
 }
 
-pub fn get_comment_by_reply_id(tx: &Transaction, feed_id: u64, reply_ids: &[String]) -> Option<Vec<BlobStorage>> {
+pub fn get_comment_by_reply_id(tx: &Transaction, feed_id: i64, reply_ids: &[String]) -> Option<Vec<BlobStorage>> {
     let reply_id_param = reply_ids.join("','");
     let result: Result<Vec<BlobStorage>, _> = tx
         .prepare(&format!(
@@ -112,7 +112,7 @@ pub fn get_comment_by_reply_id(tx: &Transaction, feed_id: u64, reply_ids: &[Stri
 
 pub fn save_comment(
     tx: &Transaction,
-    item_id: u64,
+    item_id: i64,
     reply_id: Option<&str>,
     data: &str,
     metadata: &str,

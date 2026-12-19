@@ -11,7 +11,7 @@ use crate::{common, storage, valine};
 
 #[derive(Deserialize, Serialize)]
 struct Counter {
-    pub time: Option<u64>,
+    pub time: Option<i64>,
     pub url: Option<String>,
     pub xid: Option<String>,
     pub title: Option<String>,
@@ -40,7 +40,7 @@ fn to_counter(i: &storage::items::Item) -> Counter {
 }
 
 impl valine::Valine {
-    pub async fn new_counter(&self, feed_id: u64, body: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
+    pub async fn new_counter(&self, feed_id: i64, body: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
         if body.is_empty() {
             common::not_found()
         } else {
@@ -65,7 +65,7 @@ impl valine::Valine {
             }
         }
     }
-    pub fn get_counter(&self, feed_id: u64, query: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
+    pub fn get_counter(&self, feed_id: i64, query: &str) -> Result<Response<Full<Bytes>>, common::PipeError> {
         let query_parsed: HashMap<String, String> = form_urlencoded::parse(query.as_bytes()).into_owned().collect();
         let url = valine::get_where_url(&query_parsed);
         if url.is_empty() {

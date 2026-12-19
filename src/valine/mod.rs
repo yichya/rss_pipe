@@ -33,13 +33,13 @@ pub fn md5_base64(input: &str) -> Option<String> {
     Some(BASE64_STANDARD.encode(digest))
 }
 
-pub fn get_feed_id(auth: &str, headers: &HeaderMap<HeaderValue>) -> Option<u64> {
+pub fn get_feed_id(auth: &str, headers: &HeaderMap<HeaderValue>) -> Option<i64> {
     let header_split: Vec<&str> = headers.get("x-lc-id").map(|c| c.to_str().ok())??.split("-").collect();
     let header_first = header_split.first()?;
     let header_last = header_split.last()?;
     let authentication = md5_base64(&format!("{}:{}", auth, header_last))?;
     if header_first == &authentication {
-        u64::from_str_radix(header_last, 16).ok()
+        i64::from_str_radix(header_last, 16).ok()
     } else {
         println!("!! error: invalid auth {}, expected {}", header_first, authentication);
         None
