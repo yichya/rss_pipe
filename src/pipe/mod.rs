@@ -83,17 +83,22 @@ impl Pipe {
                         None => item.summary.as_ref().map_or("", |summary| &summary.content),
                     };
                     let link = item.links.first().map_or("", |a| &a.href);
-                    let author = item.authors.first().map_or("", |a| a.email.as_ref().unwrap_or(&a.name));
-                    let created_at = match item.published {
-                        Some(published) => published.timestamp(),
-                        None => item.updated.map_or(0, |updated| updated.timestamp()),
-                    };
+                    let author = item
+                        .authors
+                        .first()
+                        .and_then(|a| a.email.as_deref().or(a.name.as_deref()))
+                        .unwrap_or("");
+                    let created_at = item
+                        .published
+                        .as_ref()
+                        .or(item.updated.as_ref())
+                        .map_or(0, |timestamp| timestamp.timestamp().as_second());
                     let created_at_valid = match created_at {
                         0 => SystemTime::now()
                             .duration_since(UNIX_EPOCH)
                             .unwrap_or(Duration::from_secs(0))
-                            .as_secs(),
-                        _ => created_at as u64,
+                            .as_secs() as i64,
+                        _ => created_at,
                     };
                     let (item_id_update, item_updated) = storage::valine::refresh_existing_item(
                         tx,

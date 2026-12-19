@@ -3,29 +3,29 @@ use serde::Serialize;
 
 #[derive(Serialize, Debug)]
 pub struct Item {
-    pub id: u64,
-    pub feed_id: u64,
+    pub id: i64,
+    pub feed_id: i64,
     pub title: String,
     pub author: String,
     pub html: String,
     pub url: String,
     pub is_saved: u8,
     pub is_read: u8,
-    pub counter: u64,
-    pub created_on_time: u64,
+    pub counter: i64,
+    pub created_on_time: i64,
 }
 
 #[allow(clippy::too_many_arguments)]
 pub fn create_item(
     tx: &Transaction,
-    feed_id: u64,
+    feed_id: i64,
     guid: &str,
     title: &str,
     html: &str,
     url: &str,
     author: &str,
-    created_at: u64,
-) -> (u64, bool) {
+    created_at: i64,
+) -> (i64, bool) {
     if let Ok(existing_id) = tx.query_row(
         "select id from item where feed_id = ?1 and guid = ?2",
         rusqlite::params![feed_id, guid],
@@ -63,7 +63,7 @@ pub fn get_items(tx: &Transaction, filter_op: &str, filter_arg: &str, feed_ids: 
     match filter_op {
         "max_id" => {
             order_desc = true;
-            if let Ok(id) = filter_arg.parse::<u64>() {
+            if let Ok(id) = filter_arg.parse::<i64>() {
                 if id > 0 {
                     conditions.push(format!("id < {id}"));
                 }
@@ -75,7 +75,7 @@ pub fn get_items(tx: &Transaction, filter_op: &str, filter_arg: &str, feed_ids: 
             }
         }
         _ => {
-            if let Ok(id) = filter_arg.parse::<u64>() {
+            if let Ok(id) = filter_arg.parse::<i64>() {
                 if id > 0 {
                     conditions.push(format!("id > {id}"));
                 }
@@ -130,7 +130,7 @@ fn validate_comma_ids<'a>(label: &str, raw: &'a str) -> Option<&'a str> {
         if x.is_empty() {
             continue;
         }
-        if x.parse::<u64>().is_err() {
+        if x.parse::<i64>().is_err() {
             println!("!! parse argument failed for {label}: {raw}");
             return None;
         }
@@ -138,21 +138,21 @@ fn validate_comma_ids<'a>(label: &str, raw: &'a str) -> Option<&'a str> {
     Some(raw)
 }
 
-pub fn get_total_items(tx: &Transaction, extra_filter: &str) -> u64 {
+pub fn get_total_items(tx: &Transaction, extra_filter: &str) -> i64 {
     tx.query_row(&format!("select count(*) from item {extra_filter}"), [], |row| {
         row.get(0)
     })
     .unwrap_or(0)
 }
 
-pub fn get_unread_item_ids(tx: &Transaction) -> Option<Vec<u64>> {
+pub fn get_unread_item_ids(tx: &Transaction) -> Option<Vec<i64>> {
     let unread = tx.prepare("select id from item where is_read = 0");
-    let ids: Result<Vec<u64>, _> = unread.ok()?.query_map([], |row| row.get(0)).ok()?.collect();
+    let ids: Result<Vec<i64>, _> = unread.ok()?.query_map([], |row| row.get(0)).ok()?.collect();
     ids.ok()
 }
 
-pub fn get_saved_item_ids(tx: &Transaction) -> Option<Vec<u64>> {
+pub fn get_saved_item_ids(tx: &Transaction) -> Option<Vec<i64>> {
     let saved = tx.prepare("select id from item where is_saved = 1");
-    let ids: Result<Vec<u64>, _> = saved.ok()?.query_map([], |row| row.get(0)).ok()?.collect();
+    let ids: Result<Vec<i64>, _> = saved.ok()?.query_map([], |row| row.get(0)).ok()?.collect();
     ids.ok()
 }

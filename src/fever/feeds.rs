@@ -5,13 +5,13 @@ use crate::storage::feeds;
 
 #[derive(Serialize, Debug)]
 pub struct FeedFever {
-    id: u64,
-    favicon_id: u64,
+    id: i64,
+    favicon_id: i64,
     title: String,
     url: String,
     site_url: String,
     is_spark: u8,
-    last_updated_on_time: u64,
+    last_updated_on_time: i64,
 }
 
 pub fn get_all_feeds(tx: &Transaction) -> Vec<FeedFever> {
@@ -30,6 +30,6 @@ pub fn get_all_feeds(tx: &Transaction) -> Vec<FeedFever> {
         .collect()
 }
 
-pub fn get_last_refreshed_time(tx: &Transaction) -> u64 {
+pub fn get_last_refreshed_time(tx: &Transaction) -> i64 {
     feeds::get_last_refreshed_time(tx)
 }

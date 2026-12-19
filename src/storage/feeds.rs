@@ -2,25 +2,25 @@ use rusqlite::Transaction;
 
 #[derive(Debug)]
 pub struct Feed {
-    pub id: u64,
+    pub id: i64,
     pub title: String,
-    pub last_updated: u64,
+    pub last_updated: i64,
 }
 
 #[derive(Debug)]
 #[allow(dead_code)]
 pub struct FeedUrl {
-    pub id: u64,
-    pub feed_id: u64,
+    pub id: i64,
+    pub feed_id: i64,
     pub url: String,
 }
 
-pub fn get_last_refreshed_time(tx: &Transaction) -> u64 {
+pub fn get_last_refreshed_time(tx: &Transaction) -> i64 {
     tx.query_row("select unixepoch(max(last_updated)) from feed", [], |row| row.get(0))
         .unwrap_or(0)
 }
 
-pub fn get_feed_id_by_url(tx: &Transaction, url: &str) -> Option<u64> {
+pub fn get_feed_id_by_url(tx: &Transaction, url: &str) -> Option<i64> {
     tx.query_row("SELECT feed_id from feed_url where url = ?1 ", [&url], |row| row.get(0))
         .ok()
 }
@@ -54,7 +54,7 @@ pub fn get_all_feeds(tx: &Transaction) -> Option<Vec<(Feed, FeedUrl)>> {
     all_feeds.ok()
 }
 
-pub fn upsert_feed(tx: &Transaction, url: &str, title: Option<&str>) -> (u64, u64, bool) {
+pub fn upsert_feed(tx: &Transaction, url: &str, title: Option<&str>) -> (i64, i64, bool) {
     if let Some(feed_id) = get_feed_id_by_url(tx, url) {
         let last_updated = tx
             .query_row(
@@ -65,7 +65,7 @@ pub fn upsert_feed(tx: &Transaction, url: &str, title: Option<&str>) -> (u64, u6
             .unwrap_or(0);
         (feed_id, last_updated, false)
     } else if let Ok(feed_id) = tx.query_row("insert into feed (title) values (?1) returning id", [&title], |row| {
-        row.get::<usize, u64>(0)
+        row.get::<usize, i64>(0)
     }) {
         let feed_url_id = tx
             .query_row(
